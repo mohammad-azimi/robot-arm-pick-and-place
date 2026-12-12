@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+runs/
+pick_and_place_demo.html
+.DS_Store

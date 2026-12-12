@@ -1,0 +1,12 @@
+{
+  "horizon": 180.0,
+  "arrival_interval": 7.0,
+  "jitter": 0.15,
+  "buffer_capacity": 4,
+  "seed": 42,
+  "empty_speed": 1.15,
+  "loaded_speed": 0.8,
+  "acceleration": 3.0,
+  "grip_time": 0.28,
+  "release_time": 0.22
+}

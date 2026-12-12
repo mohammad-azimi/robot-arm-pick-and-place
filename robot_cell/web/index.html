@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111d2a">
+  <title>Robotic Pick-and-Place</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span> Robot Cell Simulator</div>
+      <a href="https://cloud.anylogic.com/model/3d6bf8aa-2bd5-444d-8cac-6b5ac24b7a2a?mode=SETTINGS" target="_blank" rel="noopener noreferrer">AnyLogic reference <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main>
+    <div class="intro">
+      <h1>Robotic pick-and-place</h1>
+      <p>Compare what happens after the gripper releases a part.</p>
+    </div>
+
+    <div class="workspace-grid">
+      <section class="panel player" aria-labelledby="player-title">
+        <div class="panel-heading">
+          <h2 id="player-title">Workcell playback</h2>
+          <div class="segmented" role="group" aria-label="Playback policy">
+            <button type="button" data-policy="return_home" aria-pressed="true">Return home</button>
+            <button type="button" data-policy="stay_at_place" aria-pressed="false">Stay at place</button>
+          </div>
+        </div>
+
+        <div class="scene">
+          <div class="scene-status">
+            <span class="phase"><span aria-hidden="true"></span><strong id="phase">Loading</strong></span>
+            <span id="part-label"></span>
+          </div>
+          <canvas id="arm" width="900" height="358" role="img"
+                  aria-label="Planar robot arm moving a part from infeed to outfeed"></canvas>
+        </div>
+
+        <div class="player-controls">
+          <button type="button" class="button primary play" id="play">Play</button>
+          <button type="button" class="button" id="reset">Reset</button>
+          <button type="button" class="button" id="next">Next event</button>
+          <input type="range" id="time" min="0" max="180" step="any" value="0" aria-label="Simulation time">
+          <output id="clock" for="time">0.0 s</output>
+          <label class="sr-only" for="speed">Playback speed</label>
+          <select id="speed">
+            <option value="1">1×</option>
+            <option value="2">2×</option>
+            <option value="5">5×</option>
+            <option value="10">10×</option>
+          </select>
+        </div>
+
+        <div class="live" aria-label="Counts at the playback time">
+          <div><span>Placed</span><strong id="live-placed">—</strong></div>
+          <div><span>Waiting</span><strong id="live-queue">—</strong></div>
+          <div><span>Rejected</span><strong id="live-rejected">—</strong></div>
+        </div>
+      </section>
+
+      <aside class="panel settings" aria-labelledby="settings-title">
+        <div class="panel-heading"><h2 id="settings-title">Simulation settings</h2></div>
+        <form id="settings">
+          <label for="preset">Arrival scenario</label>
+          <select id="preset">
+            <option value="10">Light</option>
+            <option value="7" selected>Nominal</option>
+            <option value="4.5">Heavy</option>
+            <option value="custom">Custom</option>
+          </select>
+          <div class="fields">
+            <label>Mean interval (s)<input name="arrival_interval" type="number" min="0.2" max="3600" step="any" required value="7"></label>
+            <label>Duration (s)<input name="horizon" type="number" min="0.1" max="1800" step="any" required value="180"></label>
+            <label>Waiting slots<input name="buffer_capacity" type="number" min="0" max="200" step="1" required value="4"></label>
+            <label>Random seed<input name="seed" type="number" min="0" max="4294967295" step="1" required value="42"></label>
+          </div>
+          <details>
+            <summary>Motion and arrival parameters</summary>
+            <div class="fields">
+              <label>Jitter fraction<input name="jitter" type="number" min="0" max=".95" step="any" required value=".15"></label>
+              <label>Max. accel. (m/s²)<input name="acceleration" type="number" min=".05" max="20" step="any" required value="3"></label>
+              <label>Empty speed (m/s)<input name="empty_speed" type="number" min=".05" max="5" step="any" required value="1.15"></label>
+              <label>Loaded speed (m/s)<input name="loaded_speed" type="number" min=".05" max="5" step="any" required value=".8"></label>
+              <label>Grip dwell (s)<input name="grip_time" type="number" min=".01" max="10" step="any" required value=".28"></label>
+              <label>Release dwell (s)<input name="release_time" type="number" min=".01" max="10" step="any" required value=".22"></label>
+            </div>
+          </details>
+          <button type="submit" class="button primary run" id="run">Run comparison</button>
+        </form>
+        <div id="offline" hidden>
+          <p>Offline replay of a completed Python run. The local dashboard lets you change inputs and run the simulation again.</p>
+          <dl id="run-parameters"></dl>
+        </div>
+        <p id="status" role="status">Loading the simulation…</p>
+        <noscript><p>JavaScript is required for playback.</p></noscript>
+      </aside>
+    </div>
+
+    <div class="analysis-grid">
+      <section class="panel analysis" aria-labelledby="comparison-title">
+        <div class="panel-heading">
+          <h2 id="comparison-title">Policy comparison</h2>
+          <button type="button" class="button" id="summary-download">Export summary CSV</button>
+        </div>
+        <div class="chart-toolbar">
+          <label class="sr-only" for="chart-metric">Comparison chart metric</label>
+          <select id="chart-metric"><option value="completed">Cumulative parts placed</option><option value="queue">Waiting parts</option></select>
+          <div class="legend"><span>Return home</span><span>Stay at place</span></div>
+        </div>
+        <canvas id="chart" width="760" height="205" role="img"
+                aria-label="Simulation trace for both policies"></canvas>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Full-run measure</th><th scope="col">Return home</th><th scope="col">Stay at place</th></tr></thead>
+            <tbody id="summary"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel logs" aria-labelledby="log-title">
+        <div class="panel-heading">
+          <h2 id="log-title">Event log</h2>
+          <button type="button" class="button" id="events-download">Export events CSV</button>
+        </div>
+        <p>Most recent part events up to the playback time.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Time (s)</th><th scope="col">Part</th><th scope="col">Event</th></tr></thead>
+            <tbody id="events"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- offline-data -->
+  <script src="/app.js" defer></script>
+</body>
+</html>

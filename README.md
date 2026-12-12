@@ -1,8 +1,10 @@
 # Robotic Pick-and-Place
 
-A Python simulation of one robot transferring parts from an infeed to an outfeed. The simulator compares two post-placement policies on the same arrival stream. **Return home** clears the outfeed and returns to a fixed pose. **Stay at place** clears the outfeed and waits above the placement station.
+A discrete-event Python simulator for a planar pick-and-place workcell. It models a two-link arm with inverse kinematics and a finite FIFO input buffer. The browser dashboard compares two policies on the same arrival stream. **Return home** clears the outfeed and returns to a fixed pose. **Stay at place** clears the outfeed and waits above the placement station.
 
-![Workcell dashboard in playback](docs/workcell_dashboard.png)
+![Python dashboard showing the robot arm pick up an orange part, release it at the outfeed, and return home](docs/robot-arm-demo.gif)
+
+*First cycle under Return home in the nominal run with seed 42. The first placement is recorded at 6.27 s.*
 
 ## Run the dashboard
 
